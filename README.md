@@ -1,4 +1,6 @@
 <div align="center">
+  <img src="icon.png" alt="Goorac Wallet App Logo" width="150"/>
+
   # Goorac Wallet App
   **A comprehensive financial tracking solution developed by Goorac Corporation.**
 </div>

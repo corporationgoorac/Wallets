@@ -310,10 +310,10 @@
     }
     .modal-sheet.active { transform: translateY(0); }
     
-    /* Full Screen Modal */
+    /* Full Screen Modal (Locked Viewport Height for Fixed Bottom Button) */
     .modal-full-screen {
       position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      width: 100%; height: 100%;
+      width: 100%; height: 100vh; height: 100dvh;
       background-color: var(--bg-color);
       padding: 24px; padding-bottom: max(24px, env(safe-area-inset-bottom));
       transform: translateY(100%);
@@ -321,8 +321,29 @@
       z-index: 2001;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
     .modal-full-screen.active { transform: translateY(0); }
+
+    .modal-full-screen .modal-header {
+      flex-shrink: 0;
+    }
+
+    .pay-form-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8px 0;
+    }
+
+    .pay-footer-fixed {
+      flex-shrink: 0;
+      padding-top: 16px;
+      background-color: var(--bg-color);
+    }
 
     /* Slide from Side */
     .modal-slide-side {
@@ -345,13 +366,207 @@
     }
 
     /* Forms */
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 16px; border-radius: 14px;
       border: 2px solid transparent; background-color: var(--input-bg);
       color: var(--input-text); font-size: 16px; font-weight: 500;
       outline: none; margin-bottom: 16px;
     }
-    input:focus, select:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    /* 2-Line Note Textarea with Mic / Clear Action */
+    .note-input-wrapper {
+      position: relative;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    .note-textarea {
+      margin-bottom: 0;
+      padding: 14px 52px 14px 16px;
+      resize: none;
+      line-height: 1.4;
+      height: calc(1.4em * 2 + 32px);
+      max-height: calc(1.4em * 2 + 32px);
+      overflow-y: auto;
+      display: block;
+    }
+    .note-action-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s, transform 0.15s;
+    }
+    .note-action-btn:active {
+      transform: translateY(-50%) scale(0.9);
+      background-color: var(--icon-bg-exp);
+    }
+    .note-action-btn.mic-mode {
+      color: var(--primary);
+    }
+    .note-action-btn.clear-mode {
+      color: var(--text-muted);
+    }
+
+    /* Google Voice-Style Mini-Modal */
+    .voice-modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.25s ease;
+      z-index: 2010;
+    }
+    .voice-modal-overlay.active {
+      opacity: 1; visibility: visible;
+    }
+    .voice-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      width: calc(100% - 48px);
+      max-width: 340px;
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 28px;
+      padding: 20px 24px 28px 24px;
+      z-index: 2011;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .voice-modal.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .voice-modal-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .voice-lang-switch {
+      display: inline-flex;
+      background: var(--input-bg);
+      padding: 4px;
+      border-radius: 20px;
+      gap: 4px;
+    }
+    .voice-lang-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .voice-lang-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+    }
+    .voice-mic-stage {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0 20px 0;
+    }
+    .voice-mic-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.22);
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    .voice-modal.listening .voice-mic-ring {
+      animation: voicePulse 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .voice-mic-ring-2 {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.14);
+      opacity: 0;
+      transform: scale(0.85);
+    }
+    .voice-modal.listening .voice-mic-ring-2 {
+      animation: voicePulse 1.5s cubic-bezier(0.24, 0, 0.38, 1) 0.5s infinite;
+    }
+    @keyframes voicePulse {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .voice-mic-btn {
+      position: relative;
+      z-index: 2;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+    .voice-mic-btn:active {
+      transform: scale(0.93);
+    }
+    .voice-modal:not(.listening) .voice-mic-btn {
+      background: var(--input-bg);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+    .voice-transcript {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 52px;
+      max-height: 120px;
+      overflow-y: auto;
+      width: 100%;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+    .voice-transcript.placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .voice-status-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
     
     .big-amount-input {
       font-size: 48px; font-weight: 800; text-align: center;
@@ -765,9 +980,16 @@
       </button>
     </div>
 
-    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; margin-bottom: 24px;">
+    <div class="pay-form-body">
       <input type="text" inputmode="numeric" id="pay-amount" class="big-amount-input" placeholder="₹0" autocomplete="nope">
-      <input type="text" id="pay-note" placeholder="What was this for?" autocomplete="nope">
+      
+      <div class="note-input-wrapper">
+        <textarea id="pay-note" class="note-textarea" rows="2" placeholder="What was this for?" autocomplete="off" enterkeyhint="next"></textarea>
+        <button type="button" id="note-action-btn" class="note-action-btn mic-mode" aria-label="Voice input" onclick="window.handleNoteActionClick()">
+          <svg id="note-icon-mic" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+          <svg id="note-icon-clear" style="display:none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
       
       <select id="pay-type">
         <option value="expense">Outgoings</option>
@@ -775,7 +997,34 @@
       </select>
     </div>
 
-    <button class="btn-primary" id="submit-pay-btn" style="margin-top: auto;">Done</button>
+    <div class="pay-footer-fixed">
+      <button class="btn-primary" id="submit-pay-btn">Done</button>
+    </div>
+  </div>
+
+  <!-- Google Voice-Style Mini-Modal -->
+  <div id="voice-modal-overlay" class="voice-modal-overlay" onclick="window.cancelVoiceModal()"></div>
+  <div id="voice-modal" class="voice-modal" role="dialog" aria-modal="true" aria-label="Voice Input">
+    <div class="voice-modal-top">
+      <div class="voice-lang-switch">
+        <button type="button" id="voice-lang-ta" class="voice-lang-pill active" onclick="window.switchVoiceLang('ta-IN')">தமிழ்</button>
+        <button type="button" id="voice-lang-en" class="voice-lang-pill" onclick="window.switchVoiceLang('en-IN')">English</button>
+      </div>
+      <button type="button" class="close-modal" onclick="window.cancelVoiceModal()" aria-label="Close voice input">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div class="voice-mic-stage">
+      <div class="voice-mic-ring"></div>
+      <div class="voice-mic-ring-2"></div>
+      <button type="button" class="voice-mic-btn" id="voice-mic-trigger" onclick="window.retryVoiceListening()" aria-label="Toggle microphone">
+        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+      </button>
+    </div>
+
+    <div id="voice-transcript" class="voice-transcript placeholder">Listening in தமிழ்...</div>
+    <div id="voice-status-hint" class="voice-status-hint">Speak now • Tap outside to cancel</div>
   </div>
 
   <div id="bag-details-modal" class="modal-slide-side">
@@ -841,6 +1090,11 @@
       try {
         if ('vibrate' in navigator) navigator.vibrate(pattern);
       } catch (e) {}
+    }
+
+    // Resolve CSS custom property for Chart.js canvas labels (Dark Mode safe)
+    function getChartMutedColor() {
+      return getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim() || '#65676b';
     }
 
     // Global brief vibration for all interactive buttons & cards
@@ -989,7 +1243,10 @@
       }
 
       bagsData.forEach(bag => {
-        const safeName = bag.name.replace(/'/g, "\\'");
+        const safeName = bag.name
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'")
+          .replace(/"/g, '&quot;');
 
         homePills.innerHTML += `<div class="bag-pill" style="background: ${bag.color}">${bag.name} - ₹${bag.currentBalance.toLocaleString('en-IN')}</div>`;
 
@@ -1378,6 +1635,7 @@
       const canvas = document.getElementById(canvasId);
       if(!canvas) return;
       if(chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      const mutedColor = getChartMutedColor();
       
       chartInstances[canvasId] = new Chart(canvas, {
         type: 'bar',
@@ -1395,7 +1653,7 @@
             borderRadius: 4
           }]
         },
-        options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: {display:false} }, y: { display: false } } }
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { x: { grid: {display:false}, ticks: { color: mutedColor } }, y: { display: false } } }
       });
     }
 
@@ -1403,6 +1661,7 @@
       const canvas = document.getElementById(canvasId);
       if(!canvas) return;
       if(chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      const mutedColor = getChartMutedColor();
       
       chartInstances[canvasId] = new Chart(canvas, {
         type: 'pie',
@@ -1414,7 +1673,7 @@
             borderWidth: 0
           }]
         },
-        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: {color: 'var(--text-muted)', font: {weight: 'bold'}} } } }
+        options: { responsive: true, plugins: { legend: { position: 'bottom', labels: {color: mutedColor, font: {weight: 'bold'}} } } }
       });
     }
 
@@ -1422,6 +1681,7 @@
       const canvas = document.getElementById(canvasId);
       if(!canvas) return;
       if(chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      const mutedColor = getChartMutedColor();
       
       chartInstances[canvasId] = new Chart(canvas, {
         type: 'bar',
@@ -1441,9 +1701,9 @@
         },
         options: { 
           responsive: true, 
-          plugins: { legend: { position: 'bottom', labels: {color: 'var(--text-muted)', font: {weight: 'bold'}} } }, 
+          plugins: { legend: { position: 'bottom', labels: {color: mutedColor, font: {weight: 'bold'}} } }, 
           scales: { 
-            x: { grid: {display:false} }, 
+            x: { grid: {display:false}, ticks: { color: mutedColor } }, 
             y: { display: false } 
           } 
         }
@@ -1462,12 +1722,18 @@
     });
 
     document.getElementById('save-bag-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('save-bag-btn');
       const name = document.getElementById('new-bag-name').value.trim();
       const balStr = document.getElementById('new-bag-balance').value.replace(/,/g, '');
       if (!name) {
           showCustomAlert("Please enter a name for the bag.");
           return;
       }
+
+      btn.disabled = true;
+      const originalText = btn.innerHTML;
+      btn.style.opacity = '0.7';
+      btn.innerHTML = '<div class="spinner"></div>';
       
       const initialBalance = balStr ? parseInt(balStr) : 0;
       
@@ -1496,13 +1762,22 @@
         });
       }
 
-      await batch.commit();
-      if (initialBalance > 0) {
-        localStorage.removeItem('meena_dashboard_cache');
+      try {
+        await batch.commit();
+        if (initialBalance > 0) {
+          localStorage.removeItem('meena_dashboard_cache');
+        }
+        document.getElementById('new-bag-name').value = '';
+        document.getElementById('new-bag-balance').value = '';
+        closeModal();
+      } catch (e) {
+        console.error("Error creating bag:", e);
+        showCustomAlert("Failed to create bag. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.innerHTML = originalText;
       }
-      document.getElementById('new-bag-name').value = '';
-      document.getElementById('new-bag-balance').value = '';
-      closeModal();
     });
 
     // --- 3.5 EDIT BAG LOGIC ---
@@ -1532,6 +1807,7 @@
     };
 
     document.getElementById('update-bag-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('update-bag-btn');
       const bagId = document.getElementById('edit-bag-id').value;
       const newName = document.getElementById('edit-bag-name').value.trim();
       
@@ -1539,6 +1815,11 @@
           showCustomAlert("Please enter a name for the bag.");
           return;
       }
+
+      btn.disabled = true;
+      const originalText = btn.innerHTML;
+      btn.style.opacity = '0.7';
+      btn.innerHTML = '<div class="spinner"></div>';
       
       try {
           const bagRef = doc(db, 'bags', bagId);
@@ -1551,16 +1832,254 @@
       } catch (e) {
           console.error("Error updating bag:", e);
           showCustomAlert("Failed to update bag settings.");
+      } finally {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          btn.innerHTML = originalText;
       }
     });
 
-    // --- 4. PAY (LOG TRANSACTION) LOGIC ---
+    // --- 4. PAY (LOG TRANSACTION) & VOICE INPUT LOGIC ---
+    const payNoteEl = document.getElementById('pay-note');
+    const noteActionBtn = document.getElementById('note-action-btn');
+    const noteIconMic = document.getElementById('note-icon-mic');
+    const noteIconClear = document.getElementById('note-icon-clear');
+
+    function updateNoteActionIcon() {
+      const hasText = payNoteEl.value.length > 0;
+      if (hasText) {
+        noteIconMic.style.display = 'none';
+        noteIconClear.style.display = 'block';
+        noteActionBtn.classList.remove('mic-mode');
+        noteActionBtn.classList.add('clear-mode');
+        noteActionBtn.setAttribute('aria-label', 'Clear note');
+      } else {
+        noteIconMic.style.display = 'block';
+        noteIconClear.style.display = 'none';
+        noteActionBtn.classList.add('mic-mode');
+        noteActionBtn.classList.remove('clear-mode');
+        noteActionBtn.setAttribute('aria-label', 'Voice input');
+      }
+    }
+
+    payNoteEl.addEventListener('input', updateNoteActionIcon);
+
+    // Pressing Enter jumps straight to Outgoings / Income select without adding a newline
+    payNoteEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('pay-type').focus();
+      }
+    });
+
+    window.handleNoteActionClick = function() {
+      if (payNoteEl.value.length > 0) {
+        payNoteEl.value = '';
+        updateNoteActionIcon();
+        payNoteEl.focus();
+      } else {
+        window.openVoiceModal();
+      }
+    };
+
+    // Google Voice-Style Mini-Modal State & Speech Recognition
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRecognition = null;
+    let voiceModalOpen = false;
+    let voiceStatePushed = false;
+    let currentVoiceLang = 'ta-IN';
+    let isSwitchingVoiceLang = false;
+
+    const voiceOverlayEl = document.getElementById('voice-modal-overlay');
+    const voiceModalEl = document.getElementById('voice-modal');
+    const voiceTranscriptEl = document.getElementById('voice-transcript');
+    const voiceStatusHintEl = document.getElementById('voice-status-hint');
+    const voiceLangTaBtn = document.getElementById('voice-lang-ta');
+    const voiceLangEnBtn = document.getElementById('voice-lang-en');
+
+    function updateVoiceLangUI() {
+      const isTamil = currentVoiceLang === 'ta-IN';
+      voiceLangTaBtn.classList.toggle('active', isTamil);
+      voiceLangEnBtn.classList.toggle('active', !isTamil);
+      voiceTranscriptEl.textContent = isTamil ? 'Listening in தமிழ்...' : 'Listening in English...';
+      voiceTranscriptEl.classList.add('placeholder');
+      voiceStatusHintEl.textContent = 'Speak now • Tap outside to cancel';
+    }
+
+    function stopActiveRecognition() {
+      if (activeRecognition) {
+        activeRecognition.onresult = null;
+        activeRecognition.onerror = null;
+        activeRecognition.onend = null;
+        activeRecognition.onstart = null;
+        try {
+          activeRecognition.abort();
+        } catch (e) {}
+        activeRecognition = null;
+      }
+    }
+
+    function startVoiceRecognition(lang) {
+      stopActiveRecognition();
+      if (!SpeechRecognitionAPI) return;
+
+      const recognition = new SpeechRecognitionAPI();
+      recognition.lang = lang;
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      let finalTranscript = '';
+      let latestInterim = '';
+
+      recognition.onstart = () => {
+        if (!voiceModalOpen) return;
+        voiceModalEl.classList.add('listening');
+        voiceStatusHintEl.textContent = 'Speak now • Tap outside to cancel';
+      };
+
+      recognition.onresult = (event) => {
+        if (!voiceModalOpen || isSwitchingVoiceLang) return;
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += piece;
+          } else {
+            interim += piece;
+          }
+        }
+        latestInterim = interim;
+        const combined = (finalTranscript + interim).trim();
+        if (combined) {
+          voiceTranscriptEl.textContent = combined;
+          voiceTranscriptEl.classList.remove('placeholder');
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (!voiceModalOpen || isSwitchingVoiceLang) return;
+        if (event.error === 'aborted') return;
+
+        voiceModalEl.classList.remove('listening');
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          window.cancelVoiceModal();
+          setTimeout(() => {
+            showCustomAlert("Microphone permission was denied. Please allow microphone access in your browser settings.");
+          }, 250);
+        } else if (event.error === 'no-speech') {
+          voiceStatusHintEl.textContent = "Didn't hear anything • Tap mic to try again";
+        } else {
+          voiceStatusHintEl.textContent = "Couldn't hear clearly • Tap mic to retry";
+        }
+      };
+
+      recognition.onend = () => {
+        if (isSwitchingVoiceLang || !voiceModalOpen) return;
+        voiceModalEl.classList.remove('listening');
+
+        const captured = (finalTranscript || latestInterim).trim();
+        if (captured) {
+          payNoteEl.value = captured;
+          updateNoteActionIcon();
+          triggerHaptic(25);
+          closeVoiceModalUI(true);
+        } else {
+          voiceStatusHintEl.textContent = 'Tap mic to speak again';
+        }
+      };
+
+      activeRecognition = recognition;
+      try {
+        voiceModalEl.classList.add('listening');
+        recognition.start();
+      } catch (e) {
+        console.warn("SpeechRecognition start issue:", e);
+        voiceModalEl.classList.remove('listening');
+        voiceStatusHintEl.textContent = 'Tap mic to start speaking';
+      }
+    }
+
+    function closeVoiceModalUI(popHistoryEntry = true) {
+      stopActiveRecognition();
+      voiceModalOpen = false;
+      voiceModalEl.classList.remove('listening');
+      voiceModalEl.classList.remove('active');
+      voiceOverlayEl.classList.remove('active');
+
+      if (popHistoryEntry && voiceStatePushed) {
+        voiceStatePushed = false;
+        if (history.state && history.state.voiceModalOpen) {
+          history.back();
+        }
+      } else if (!popHistoryEntry) {
+        voiceStatePushed = false;
+      }
+    }
+
+    window.openVoiceModal = function() {
+      if (!SpeechRecognitionAPI) {
+        showCustomAlert("Voice typing is not supported on this browser.");
+        return;
+      }
+
+      // Blur inputs so mobile keyboard hides cleanly behind the voice popup
+      if (document.activeElement) document.activeElement.blur();
+
+      currentVoiceLang = 'ta-IN';
+      updateVoiceLangUI();
+
+      voiceModalOpen = true;
+      if (!voiceStatePushed) {
+        history.pushState({ modalOpen: true, voiceModalOpen: true }, "");
+        voiceStatePushed = true;
+      }
+
+      voiceOverlayEl.classList.add('active');
+      voiceModalEl.classList.add('active');
+      startVoiceRecognition(currentVoiceLang);
+    };
+
+    window.switchVoiceLang = function(lang) {
+      if (currentVoiceLang === lang && voiceModalEl.classList.contains('listening')) return;
+      isSwitchingVoiceLang = true;
+      currentVoiceLang = lang;
+      stopActiveRecognition();
+      updateVoiceLangUI();
+
+      setTimeout(() => {
+        isSwitchingVoiceLang = false;
+        if (voiceModalOpen) {
+          startVoiceRecognition(currentVoiceLang);
+        }
+      }, 180);
+    };
+
+    window.retryVoiceListening = function() {
+      if (!voiceModalOpen) return;
+      if (voiceModalEl.classList.contains('listening')) {
+        // Tapping active mic stops listening and submits whatever was spoken
+        if (activeRecognition) {
+          try { activeRecognition.stop(); } catch (e) {}
+        }
+      } else {
+        updateVoiceLangUI();
+        startVoiceRecognition(currentVoiceLang);
+      }
+    };
+
+    window.cancelVoiceModal = function() {
+      if (!voiceModalOpen) return;
+      closeVoiceModalUI(true);
+    };
+
     window.openPayModal = function(bagId, bagName, color) {
       selectedBagIdForPay = bagId;
       selectedBagColor = color;
       document.getElementById('pay-modal-title').textContent = bagName;
       document.getElementById('pay-amount').value = '';
-      document.getElementById('pay-note').value = '';
+      payNoteEl.value = '';
+      updateNoteActionIcon();
       openModal('pay-modal');
     };
 
@@ -1726,6 +2245,9 @@
     };
 
     window.closeModal = function() {
+      if (voiceModalOpen) {
+        closeVoiceModalUI(false);
+      }
       document.getElementById('modal-overlay').classList.remove('active');
       document.querySelectorAll('.modal-sheet, .modal-full-screen, .modal-slide-side').forEach(el => el.classList.remove('active'));
       
@@ -1738,7 +2260,11 @@
     };
 
     window.addEventListener('popstate', (event) => {
-      if (modalStatePushed) {
+      if (voiceModalOpen) {
+        closeVoiceModalUI(false);
+        return;
+      }
+      if (modalStatePushed && !(event.state && event.state.modalOpen)) {
         modalStatePushed = false;
         document.getElementById('modal-overlay').classList.remove('active');
         document.querySelectorAll('.modal-sheet, .modal-full-screen, .modal-slide-side').forEach(el => el.classList.remove('active'));
